@@ -28,12 +28,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        # v4.4.0 — pinned to a commit SHA so a moved tag cannot change what runs.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       # No `cache:` here on purpose: this package has no runtime dependencies,
       # so there is no lockfile to cache and nothing to install.
       - name: Set up Node
-        uses: actions/setup-node@v4
+        # v4.4.0 — pinned to a commit SHA so a moved tag cannot change what runs.
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
@@ -59,6 +61,14 @@ jobs:
 
       - name: Static checks
         run: node scripts/check.mjs
+
+      # No runtime dependencies today, but devDependencies can appear later.
+      # `npm audit` refuses to run without a lockfile (ENOLOCK), so build one in
+      # the runner only: it is never committed and `files` excludes it anyway.
+      - name: Audit dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
 
       - name: Unit tests
         run: node --test

@@ -1,0 +1,33 @@
+# Dependabot configuration.
+#
+# This file enables Dependabot *version updates* (scheduled PRs). Dependency
+# alerts and security updates are repository settings, not file settings:
+# Settings -> Code security and analysis -> enable "Dependabot alerts" and
+# "Dependabot security updates". Enable them once on the repository; this file
+# does not turn them on.
+
+version: 2
+updates:
+  # The plugin ships zero runtime dependencies today, so this only starts
+  # producing PRs once a dependency (or devDependency) is added.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+    groups:
+      dev-dependencies:
+        dependency-type: development
+
+  # Workflow actions are pinned to commit SHAs; Dependabot bumps the pinned
+  # SHA when a new release lands, which keeps the pin current without letting a
+  # moved tag change what CI runs.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore

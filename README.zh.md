@@ -102,11 +102,12 @@ node scripts/dev.mjs --no-start   # 只 link 不启动
 
 ## 安全
 
+- **最低 DSH 版本：`>= 0.2.0`**（`engines.dsh`）。这个下限是刻意的：`0.1.2-alpha.1` 之前的 DeepSeek Harness 受 [CVE-2026-82533](https://vuldb.com/vuln/399945) 影响 —— 本地 HTTP 控制面 API 接受客户端自带的回环 `Host` 头、不校验 TCP 连接来源，导致被沙箱限制的进程也能访问该 API，进而越狱到非限定执行并关闭审批提示（CVSS 9.4）。所有 `0.1.x` 都受影响；`>= 0.2.0` 已在修复线之后，所以本插件装不到受影响版本上。**不要下调这个下限。**
 - API Key **只在 Host** 通过 `ctx.credentials.resolve('DEEPSEEK_API_KEY')` 读取（provider 存储 → 环境变量 → `.env`），只出现在发往 DeepSeek 的 `Authorization` 头里。
 - 账户那条路**完全不碰 token**：`AccountBalanceProvider` 通过 `ctx.get('deepseekAccount')` 向 Host 要钱包金额，拿不到 DSH 凭据库里的平台授权。账户服务不存在时按 `no-credential` 降级，行为与没配 key 完全一致。
 - 返回浏览器的 ViewModel **逐字段构造**，有字段白名单与测试断言；不含 key、URL、上游响应体、Session 对象或事件。
 - 错误码是枚举（`no-credential` / `http-401` / `network` / `bad-payload` …），上游文本被丢弃。
-- View 脚本路由只按清单白名单、只读包内 `src/client/views/`，防路径穿越。
+- 本插件只加一个路由前缀（`/api/dsh-token-control/v1`），且**不**对外提供 `locale/`、图标或 `package.json`：View 脚本只放行「清单里的条目 ∩ `SCRIPT_NAME`（`^[A-Za-z0-9][A-Za-z0-9._-]*\.js$`）」，路径穿越与未声明文件一律 404（已实测）。导出的 `./locale/*.json`、`./icon` 只服务于 DSH 自己的插件管理元数据，由 Host 直接读包目录，不经过本插件路由。
 - **已知边界**：路由只绑定回环地址，但注册在 DSH `/api` 连接鉴权之外，同机进程可直接读快照（含余额，绝不含 key）。这与现有社区插件做法一致；要更严可把 handler 包进 `ctx.connection.admit`（需浏览器携带 DSH cookie，属于后续硬化项）。
 
 ## 已知取舍

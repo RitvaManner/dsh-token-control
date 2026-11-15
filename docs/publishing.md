@@ -148,7 +148,13 @@ dsh plugin --profile verify add dsh-token-control
 
 ### 一次性配置
 
-1. 仓库 Secrets → Actions → New repository secret：名称 `NPM_TOKEN`，值是一个 npm **Automation**（或 Granular，需勾选该包读写）token。Automation token 会绕过 2FA 的一次性码，否则 CI 里 `npm publish` 会卡在 OTP。
+1. 仓库 Secrets → Actions → New repository secret：名称 `NPM_TOKEN`。
+   **用 Granular Access Token，不要用账户级 Classic token**：
+   - npmjs.com → Access Tokens → Generate New Token → **Granular Access Token**；
+   - 权限只勾 **Read and write** 的 *Packages*，并在 *Select packages* 里**只选 `dsh-token-control`**；
+   - 有效期设短（如 90 天），到期轮换；勾上 *Bypass 2FA*（Automation 语义），否则 CI 会卡在 OTP；
+   - Classic token（`npm_...` 账户级）能改这个账号名下的**所有包**，泄露即是全账户风险，不要用它。
+   更安全的做法是走下方 OIDC 可信发布，仓库里连 token 都不存。
 2. 推仓库与标签。`.github/workflows/release.yml` 会接管发布。
 
 > 想用更安全的 **可信发布（OIDC，仓库里不存 token）**：在 npmjs.com 的包设置里绑定这个仓库与 workflow，然后把工作流里的 `NODE_AUTH_TOKEN` 那一行删掉、保留 `permissions: id-token: write` 与 `--provenance`。两种方式二选一即可，不要同时配。
@@ -165,9 +171,14 @@ git push origin v0.1.0
 1. 校验 `tag` 与 `package.json` 的 `version` 一致（`v0.1.0` ↔ `0.1.0`）；
 2. `node scripts/build-client.mjs --check` —— `client.js` 落后于 `core.js`/View 就直接失败；
 3. `node scripts/check.mjs` —— 架构方向、协议镜像、乱码、bundle 同步；
-4. `node --test tests/` —— 57 条断言；
-5. `npm pack --dry-run` —— 把真实打包清单打进日志；
-6. `npm publish --provenance --access public`。
+4. `npm install --package-lock-only` + `npm audit --audit-level=high` —— 依赖审计（当前无依赖，仅占位；
+   `npm audit` 没有 lockfile 会直接 ENOLOCK，所以先在 runner 里生成一份，不入库）；
+5. `node --test tests/` —— 57 条断言；
+6. `npm pack --dry-run` —— 把真实打包清单打进日志；
+7. `npm publish --provenance --access public`。
+
+两个 action 已钉到 commit SHA（`actions/checkout@11d5960…` = v4.4.0、`actions/setup-node@49933ea…` = v4.4.0），
+tag 被移动也不会改变 CI 实际执行的代码；`.github/dependabot.yml` 会按周提 PR 更新这两个 pin。
 
 手动验证不发布：Actions → Release → Run workflow（`dry_run` 默认 `true`），它会跑完 1–5 并执行 `npm publish --dry-run`。
 
@@ -189,6 +200,19 @@ README 顶部的徽章已就位（npm 版本 / 下载量 / 许可证 / node / ds
 - `npm publish --provenance` 要求**公开仓库**；仓库若为私有，删掉该参数。
 - 工作流不 `npm ci`（本包无运行时依赖，也没有 lockfile），因此不需要缓存配置。
 - 已发布过的版本再次触发会失败（npm 不允许覆盖），改版本号后重新打 tag 即可。
+
+### 仓库安全设置（一次性，必须在网页上点，API/文件都替代不了）
+
+`.github/dependabot.yml` 只管**版本更新 PR**；下面的「告警」是仓库设置项，两者别混为一谈：
+
+1. Settings → **Code security and analysis** → 打开 **Dependabot alerts**；
+2. 同一页打开 **Dependabot security updates**（有高危告警时自动开修复 PR）；
+3. 同一页打开 **Secret scanning** 与 **Push protection**（若该仓库可用），防止 token 被误提交；
+4. 可选：Settings → Actions → General → **Workflow permissions** 设为 *Read repository contents*，
+   只在需要发布的 job 上单独给出 `contents: read` / `id-token: write`（当前工作流已按最小权限声明）。
+
+> 本机没有仓库管理员凭据，以上四步需要在 GitHub 网页完成；`dependabot.yml` 只负责第 1、2 条之外的
+> **版本更新 PR**，告警开关仍须在设置页打开。
 
 ---
 
