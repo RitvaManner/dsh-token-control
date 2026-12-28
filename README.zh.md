@@ -10,11 +10,11 @@
 
 **每轮 token 与金额读数 + DeepSeek 人民币余额 + 峰谷时段与切换提醒** —— DeepSeek Harness 插件，挂在输入框上方。
 
-[功能](#功能) · [架构](#架构) · [安装](#安装) · [开发](#开发隔离环境) · [配置](#配置) · [安全](#安全) · [发布说明](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/release-notes-v0.2.0.md)
+[功能](#功能) · [架构](#架构) · [安装](#安装) · [开发](#开发隔离环境) · [配置](#配置) · [安全](#安全) · [发布说明](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/release-notes-v0.2.1.md)
 
 Host / Client 强制分离；PricingStrategy、BalanceProvider、PeakPeriodProvider、View 都是可替换接口；UI 完全可插拔。
 
-> 状态：v0.2.0 —— 已在 desktop profile 实机验证（真实会话数字 + 实时余额，**有 API Key 和无 API Key 两条来源都实测**），57 条断言通过。设计：[docs/design-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/design-v1.md) · 验证记录：[docs/verify-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/verify-v1.md)。
+> 状态：v0.2.1 —— 已在 desktop profile 实机验证（真实会话数字 + 实时余额，**有 API Key 和无 API Key 两条来源都实测**），57 条断言通过。设计：[docs/design-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/design-v1.md) · 验证记录：[docs/verify-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/verify-v1.md)。
 
 ---
 

@@ -29,7 +29,7 @@ import { createTablePricingStrategy } from '../provider/pricing-table.js';
 import { loadConfigSchema, resolveConfig } from './config.js';
 import { createRoutes } from './routes.js';
 
-export const inject = ['sessions', 'webServer', 'credentials', 'timer'];
+export const inject = ['sessions', 'webServer', 'credentials'];
 
 /**
  * DSH's Config schema for this entry. `undefined` when the shipped schema
@@ -46,6 +46,15 @@ const VIEWS_DIR = fileURLToPath(new URL('../client/views/', import.meta.url));
  */
 export function apply(ctx, rawConfig) {
   const config = resolveConfig(rawConfig);
+
+  // DSH 0.4.0-alpha.2 moved the Cordis timer service key from `timer` to
+  // `std:timer`. Reading it through `ctx.get` (instead of naming one key in
+  // `inject`) keeps one package working on both generations; a plugin that
+  // injects the old key stays pending forever on 0.4+.
+  const timer = ctx.get('std:timer') ?? ctx.get('timer');
+  if (timer === undefined) {
+    throw new Error('dsh-token-control: timer service not found (expected std:timer on DSH >= 0.4.0-alpha.2, timer before)');
+  }
 
   const peakProvider = createPolicyPeakPeriodProvider();
   const pricing = createTablePricingStrategy({ peakProvider });
@@ -173,7 +182,7 @@ export function apply(ctx, rawConfig) {
   // browser cadence stable and the Host cheap.
   ctx.effect(
     () =>
-      ctx.timer.interval(() => {
+      timer.interval(() => {
         if (dirty.size === 0) return;
         for (const sessionId of [...dirty]) {
           dirty.delete(sessionId);
@@ -187,7 +196,7 @@ export function apply(ctx, rawConfig) {
   // Period boundaries and their <=5 min reminder need a slow heartbeat even
   // when no tokens flow. The diff publisher suppresses unchanged frames.
   ctx.effect(
-    () => ctx.timer.interval(markAllDirty, 15000),
+    () => timer.interval(markAllDirty, 15000),
     'token-control: period tick',
   );
 
@@ -197,8 +206,8 @@ export function apply(ctx, rawConfig) {
     const poll = () => {
       void balanceState.refresh();
     };
-    const initial = ctx.timer.timeout(poll, 800);
-    const interval = ctx.timer.interval(poll, config.balanceRefreshSeconds * 1000);
+    const initial = timer.timeout(poll, 800);
+    const interval = timer.interval(poll, config.balanceRefreshSeconds * 1000);
     return () => {
       initial();
       interval();

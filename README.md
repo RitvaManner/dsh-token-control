@@ -10,11 +10,11 @@
 
 **Per-turn token and cost readout, DeepSeek CNY balance, and peak/off-peak countdown** — a DeepSeek Harness plugin mounted above the composer.
 
-[What it shows](#what-it-shows) · [Layout](#layout) · [Install](#install) · [Development](#development) · [Security](#security) · [Release notes](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/release-notes-v0.2.0.md)
+[What it shows](#what-it-shows) · [Layout](#layout) · [Install](#install) · [Development](#development) · [Security](#security) · [Release notes](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/release-notes-v0.2.1.md)
 
 Host and Client are strictly separated; PricingStrategy, BalanceProvider, PeakPeriodProvider, and View are replaceable seams; the UI is fully pluggable.
 
-> Status: v0.2.0 — rendered and exercised on a desktop profile (real session numbers, live balance with **and** without an API key), 57 unit assertions passing. Design: [docs/design-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/design-v1.md) · Verification: [docs/verify-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/verify-v1.md).
+> Status: v0.2.1 — rendered and exercised on a desktop profile (real session numbers, live balance with **and** without an API key), 57 unit assertions passing. Design: [docs/design-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/design-v1.md) · Verification: [docs/verify-v1.md](https://github.com/RitvaManner/dsh-token-control/blob/main/docs/verify-v1.md).
 
 ## What it shows
 
