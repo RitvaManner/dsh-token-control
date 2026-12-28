@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Check out
         # v4.4.0 — pinned to a commit SHA so a moved tag cannot change what runs.
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       # No `cache:` here on purpose: this package has no runtime dependencies,
       # so there is no lockfile to cache and nothing to install.
